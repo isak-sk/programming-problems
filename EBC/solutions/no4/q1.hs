@@ -6,8 +6,12 @@ type Visited = S.Set Int
 
 checkNext :: Int -> Int -> Visited -> Int
 checkNext c n v
-  | c - n < 0 || S.member (c - n) v = c + n
-  | otherwise = c - n
+  | c - n >= 0 && S.notMember (c - n) v = c - n
+  | otherwise = findForward (c + n)
+  where
+    findForward dest
+      | S.member dest v = findForward (dest + 1)
+      | otherwise = dest
 
 moveOne :: Int -> Int -> Visited -> (Int, Visited)
 moveOne curr next visited = (value, S.insert value visited)
@@ -25,14 +29,11 @@ parse :: [String] -> [[Int]]
 parse = map (\line -> read ("[" ++ line ++ "]"))
 
 getRes :: [(Int,Visited)] -> Int
-getRes []     = 0
-getRes (x:xs) = go x + getRes xs
-  where
-    go (f,s) = f
+getRes = sum . map fst
 
 main :: IO ()
 main = do
-  content <- parse <$> lines <$> readFile "../inputs/inputno4.txt"
+  content <- parse <$> lines <$> readFile "../../inputs/inputno4.txt"
   let results = map moveAll content
   print content
   print $ getRes results
