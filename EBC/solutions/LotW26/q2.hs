@@ -1,32 +1,28 @@
 module Main where
-import Data.Char (isSpace)
-import Data.Map (Map)
-import Data.List (foldl', sortBy)
-import qualified Data.Map as M
-import Data.Ord (comparing, Down (Down))
+import Data.Char (digitToInt)
+import qualified Data.Graph as G
+import Data.Graph (Graph)
 
-type N = Char
-type Count = Int
+compToEdge :: String -> G.Edge
+compToEdge s = case s of
+  [a, '<', b] -> (digitToInt a, digitToInt b)
+  [a, '>', b] -> (digitToInt b, digitToInt a)
+  _           -> error "invalid comp"
 
-type SortedM = Map Char Int
+buildAdjG :: [String] -> Graph
+buildAdjG comps =
+  let edges = map compToEdge comps
+      vertices = concatMap (\(a,b) -> [a,b]) edges
+      bounds = (minimum vertices, maximum vertices)
+  in G.buildG bounds edges
 
-count :: SortedM -> String -> SortedM
-count m x = case x !! 1 of
-                  '>' -> M.insertWith (+) (x !! 0) 1 m
-                  '<' -> M.insertWith (+) (x !! 2) 1 m
-
-doLine :: [String] -> [Char]
-doLine xs = map fst $ sortBy (comparing (Down . snd)) (M.toList result)
-  where
-    numbers = concatMap (\x -> [x !! 0, x !! 2]) xs
-    initial = M.fromList [(n, 0) | n <- numbers]
-    result = foldl' count initial xs
+toNums :: [[Int]] -> [Int]
+toNums = map (foldl (\acc d -> acc * 10 + d) 0)
 
 main :: IO ()
 main = do
   content <- map words <$> lines <$> readFile "../../inputs/q2lotw.txt"
-  print content
-  let p1 = sum $ map read $ map doLine content :: Int
-  let p2 = map doLine content
-  putStrLn $ "part 1: " ++ show p1
-  putStrLn $ "part 2: " ++ show p2
+  let g   = map buildAdjG content
+  let res = sum $ toNums $ map G.reverseTopSort $ map buildAdjG content
+  print g
+  putStrLn $ "res: " ++ show res
