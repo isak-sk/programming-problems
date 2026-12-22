@@ -21,7 +21,8 @@ toNums = map (foldl (\acc d -> acc * 10 + d) 0)
 
 main :: IO ()
 main = do
-  content <- map words <$> lines <$> readFile "../../inputs/q2lotw.txt"
+  content <- map words <$> lines <$> readFile "../../inputs/lotw26/q2lotw.txt"
+  print content
   let g   = map buildAdjG content
   let res = sum $ toNums $ map G.reverseTopSort $ map buildAdjG content
   print g
