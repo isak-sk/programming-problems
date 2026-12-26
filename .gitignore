@@ -2,3 +2,5 @@ target/
 Cargo.*
 .ghc*
 inputs/
+*.hi
+*.o
