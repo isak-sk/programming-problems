@@ -1,14 +1,18 @@
 module Main where
 import Data.List (sortOn, groupBy)
+import Data.Ord (Down(..))
 import Data.Function (on)
 
 type Id   = Int
 type Time = Int
 type Part = Int
+type PartAmount = Int
 
 type Total = (Id, [(Part, Time)])
 
-makeTotal :: [String] -> [(Id, [(Part, Time)])]
+type TotalP2 = ((Id, PartAmount), [(Part,Time)])
+
+makeTotal :: [String] -> [Total]
 makeTotal xs = map groupEntries grouped
   where
     parsed               = map parseEntry xs
@@ -31,7 +35,7 @@ sumPerId (t:ts) = (id, (sum $ map snd sums)) : sumPerId ts
     sums = snd t
 
 sortPar :: [(Int,Int)] -> [(Int,Int)]
-sortPar xs = sortOn snd xs
+sortPar = sortOn snd
 
 cSum :: Int -> [(Int,Int)] -> Int
 cSum _ [] = 0
@@ -39,7 +43,21 @@ cSum acc (x:xs) = acc * s + cSum (acc + 1) xs
   where
     s = snd x
 
+cSum2 :: [(Int,Int,Int)] -> Int
+cSum2 xss = cSum 1 (map (\(x,_,z) -> (x,z)) xss )
+
+addAm :: Total -> TotalP2
+addAm (i,xs) = ((i, length xs), xs)
+
+sortSumP2 :: [TotalP2] -> [(Id, Part, PartAmount)]
+sortSumP2 l = map calc (sortOn key l)
+  where
+    key ((id, parts), xs) = (Down parts, sum (map snd xs))
+    calc ((id, parts), xs) = (id, parts, sum (map snd xs))
+
 main :: IO ()
 main = do
   input <- lines <$> readFile "../../inputs/lotw26/q4.txt"
+  let p2 = cSum2 $ sortSumP2 $ map addAm $ makeTotal input
+    in print p2
   print $ cSum 1 $ sortPar $ sumPerId $ makeTotal input
